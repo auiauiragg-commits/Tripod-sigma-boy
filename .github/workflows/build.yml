@@ -14,3 +14,14 @@ jobs:
       - name: Build
         run: |
           curl -fLo mdk.zip https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-47.4.0/forge-1.20.1-47.4.0-mdk.zip
+          unzip -q mdk.zip -d mdk
+          rm -rf mdk/src
+          unzip -q tripod-forge-1.20.1.zip 'src/*' -d mdk
+          cd mdk
+          chmod +x gradlew
+          ./gradlew build --no-daemon
+          cp build/libs/*.jar ../tripod.jar
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create build-${{ github.run_number }} tripod.jar --title "Tripod mod"
